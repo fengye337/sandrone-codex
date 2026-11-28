@@ -43,7 +43,7 @@ async function resume(){
   try{
    // An already themed hidden main window may receive our fixed accessibility
    // component update. This does not install or verify a new upstream theme.
-   const existing=await session.evaluate(`Boolean(document.hidden&&document.documentElement.getAttribute('data-dream-skin')==='active'&&window.__CODEX_DREAM_SKIN_STATE__?.revision===${JSON.stringify(loaded.revision)}&&document.querySelector('[data-ds-part="composer"]'))`);
+   const existing=await session.evaluate(`Boolean(document.hidden&&document.documentElement?.getAttribute('data-dream-skin')==='active'&&window.__CODEX_DREAM_SKIN_STATE__?.revision===${JSON.stringify(loaded.revision)}&&document.querySelector('[data-ds-part="composer"]'))`);
    if(existing)await session.evaluate(call(installNativeUi,css));
    if(await session.evaluate(call(healthyHiddenTheme,loaded.revision,css)))return {pass:true,status:'reused',visible:false,elapsedMs:Date.now()-began};
   }
@@ -66,7 +66,7 @@ async function watch(){
     if(method==='Runtime.bindingCalled'&&params.name==='sandroneReplayOpening'&&params.payload==='replay'&&!replaying){
      replaying=true;
      (async()=>{
-      if(await session.evaluate(`document.visibilityState==='visible'&&document.documentElement.getAttribute('data-dream-skin')==='active'`))await showOpening(evaluateFor(session),await assets(),{replay:true});
+      if(await session.evaluate(`document.visibilityState==='visible'&&document.documentElement?.getAttribute('data-dream-skin')==='active'`))await showOpening(evaluateFor(session),await assets(),{replay:true});
      })().catch(()=>signal.wake()).finally(()=>{replaying=false;});
     }
    });
@@ -92,7 +92,7 @@ async function diagnostic(){
   try{
    if(mode==='--remove')await session.evaluate(call(removeNativeUi));
    if(mode==='--opening'){if(await session.evaluate(`document.visibilityState==='visible'&&Boolean(document.querySelector('button,[role="main"]'))`))await opening(session);}
-   if(mode==='--metrics')console.log(JSON.stringify(await session.evaluate(`(()=>({skin:document.documentElement.getAttribute('data-dream-skin'),extension:window.__SANDRONE_NATIVE_UI__?.version,opening:window.__SANDRONE_OPENING_STATE__?.stage,visible:document.visibilityState,composer:Boolean(document.querySelector('[data-ds-part="composer"]'))}))()`)));
+   if(mode==='--metrics')console.log(JSON.stringify(await session.evaluate(`(()=>({skin:document.documentElement?.getAttribute('data-dream-skin'),extension:window.__SANDRONE_NATIVE_UI__?.version,opening:window.__SANDRONE_OPENING_STATE__?.stage,visible:document.visibilityState,composer:Boolean(document.querySelector('[data-ds-part="composer"]'))}))()`)));
    if(mode==='--health'){
     const {loaded}=await resources();const v=await verifySession(session,page.id,loaded.theme.id,loaded.revision);
     console.log(JSON.stringify({pass:v.pass,readiness:v.readiness,installed:v.installed,stylePresent:v.stylePresent,homePresent:v.homePresent,homeComposerPass:v.homeComposerPass,overflow:v.documentOverflow,pollution:v.businessClassPollution,scope:v.scope?.level,version:v.version,homeSurface:v.homeSurface,composer:v.composer,nativeReason:v.nativeWindow?.reason}));
