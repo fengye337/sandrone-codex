@@ -1166,6 +1166,7 @@ export async function verifySession(
 ) {
   const nativeWindow = await inspectTargetWindow(session, targetId);
   return session.evaluate(`(() => {
+    if (!document.documentElement || !document.body) return { pass: false };
     const box = (node) => {
       if (!node) return null;
       const r = node.getBoundingClientRect();

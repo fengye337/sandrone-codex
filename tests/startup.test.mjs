@@ -13,6 +13,17 @@ let result=await applyTargets({pages,connect,resources,verify:async()=>{verified
 assert.equal(result.ready,true);assert.equal(verified,1);assert.equal(resourcesRead,1,'hidden page must not load payload');assert.equal(closed,2);
 result=await applyTargets({pages,connect:async p=>{if(p.id==='hidden')throw Object.assign(new Error('reload'),{code:'CDP_CLOSED'});return connect(p);},resources,verify:async()=>({pass:true})});
 assert.equal(result.ready,true,'one reloading page cannot fail the healthy main window');
+const loadingDocument = {documentElement: null, body: null, hidden: true};
+result = await applyTargets({
+ pages: [{id: 'loading'}],
+ connect: async () => ({
+  evaluate: async expression => vm.runInNewContext(expression, {document: loadingDocument}),
+  close() {},
+ }),
+ resources: async () => assert.fail('A loading document must not load the theme payload'),
+});
+assert.deepEqual(result, {ready: false, idle: false, visible: false},
+ 'a page without a document element stays pending instead of failing startup');
 result=await applyTargets({pages:[{id:'active'}],connect:async()=>{throw Object.assign(new Error('context replaced'),{code:'CDP_CONTEXT'});},resources});
 assert.equal(result.ready,false);assert.equal(transient({code:'CDP_CONTEXT'}),true);
 result=await applyTargets({pages:[{id:'active'}],connect,resources,verify:async()=>({pass:true})});assert.equal(result.ready,true,'next poll recovers after reload');

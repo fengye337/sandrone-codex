@@ -9,7 +9,7 @@ export async function applyTargets({pages,connect,resources,verify,prepareOpenin
    session=await connect(page);
    const visible=await session.evaluate(`Boolean(document.visibilityState==='visible'&&!document.hidden&&innerWidth>=320&&innerHeight>=180&&document.body&&document.querySelector('button,[role="main"],textarea,[contenteditable="true"]'))`);
    if(!visible){
-    const idle=await session.evaluate(`document.documentElement.getAttribute('data-dream-skin')==='active'&&window.__SANDRONE_NATIVE_UI__?.version==='0.5.3'&&document.adoptedStyleSheets.includes(window.__SANDRONE_NATIVE_UI__.sheet)`);
+    const idle=await session.evaluate(`document.documentElement?.getAttribute('data-dream-skin')==='active'&&window.__SANDRONE_NATIVE_UI__?.version==='0.5.3'&&document.adoptedStyleSheets.includes(window.__SANDRONE_NATIVE_UI__.sheet)`);
     return {ready:false,visible:false,idle:Boolean(idle)};
    }
    const {loaded,css}=await resources();
@@ -17,7 +17,7 @@ export async function applyTargets({pages,connect,resources,verify,prepareOpenin
    // stylesheet installation and verification no longer compete for a frame.
    const preparing=prepareOpening?prepareOpening(session):Promise.resolve();
    void preparing.catch(()=>{});
-   const skinPresent=!force&&await session.evaluate(`Boolean(document.documentElement.getAttribute('data-dream-skin')==='active'&&window.__CODEX_DREAM_SKIN_STATE__?.revision===${JSON.stringify(loaded.revision)})`);
+   const skinPresent=!force&&await session.evaluate(`Boolean(document.documentElement?.getAttribute('data-dream-skin')==='active'&&window.__CODEX_DREAM_SKIN_STATE__?.revision===${JSON.stringify(loaded.revision)})`);
    if(!skinPresent){await session.evaluate(call(setStartupPhase,'applying'));await session.evaluate(loaded.payload);}
    const nativePresent=!force&&await session.evaluate(`window.__SANDRONE_NATIVE_UI__?.version==='0.5.3'&&window.__SANDRONE_NATIVE_UI__.css===${JSON.stringify(css)}&&document.adoptedStyleSheets.includes(window.__SANDRONE_NATIVE_UI__.sheet)`);
    if(!nativePresent)await session.evaluate(call(installNativeUi,css));
@@ -37,5 +37,5 @@ export async function applyTargets({pages,connect,resources,verify,prepareOpenin
 // verification. It cannot accept a blank service page or missing stylesheet.
 export function healthyHiddenTheme(revision,css){
  const native=window.__SANDRONE_NATIVE_UI__,composer=document.querySelector('[data-ds-part="composer"]'),box=composer?.getBoundingClientRect();
- return Boolean(document.hidden&&document.visibilityState==='hidden'&&document.documentElement.getAttribute('data-dream-skin')==='active'&&window.__CODEX_DREAM_SKIN_STATE__?.revision===revision&&native?.version==='0.5.3'&&native.css===css&&document.adoptedStyleSheets.includes(native.sheet)&&box?.width>=200&&box.height>0&&innerWidth>=320&&innerHeight>=180);
+ return Boolean(document.hidden&&document.visibilityState==='hidden'&&document.documentElement?.getAttribute('data-dream-skin')==='active'&&window.__CODEX_DREAM_SKIN_STATE__?.revision===revision&&native?.version==='0.5.3'&&native.css===css&&document.adoptedStyleSheets.includes(native.sheet)&&box?.width>=200&&box.height>0&&innerWidth>=320&&innerHeight>=180);
 }
